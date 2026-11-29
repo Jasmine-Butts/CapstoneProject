@@ -10,7 +10,6 @@ import java.io.IOException;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -32,24 +31,25 @@ public class AuthFilter extends OncePerRequestFilter  {
         this.userDetailsService = userDetailsService;
     }
 
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+
+        return path.startsWith("/auth/") ||
+            path.startsWith("/oauth2/") ||
+            path.startsWith("/login/oauth2/") ||
+            path.startsWith("/internal") ||
+            "OPTIONS".equals(request.getMethod());
+    }
+
     @Override 
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         
-        // temp debug logic
-        System.out.println("=========== AUTH FILTER RUNNING ===========");
-        System.out.println("METHOD: " + request.getMethod());
-        System.out.println("REQUEST URI: " + request.getRequestURI());
-
         String authHeader = request.getHeader("Authorization");
 
-        System.out.println("Bearer header present: " + (authHeader != null && authHeader.startsWith("Bearer ")));
-
-        System.out.println("AUTH HEADER EXISTS: " + (authHeader != null));
-
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            System.out.println("NO VALID BEARER HEADER");
             filterChain.doFilter(request, response);
-
+            
             return;
         }
 

@@ -1,5 +1,4 @@
 import {
-  BrowserRouter,
   Routes,
   Route,
   Navigate,
@@ -41,41 +40,55 @@ import AdminActivity from "./pages/AdminActivity";
 
 // Require a login before accessing reader pages
 function RequireLogin() {
-  return sessionStorage.getItem("readscapeToken")
+  /* remove comment after test
+
+    return sessionStorage.getItem("readscapeToken")
     ? <AppShell />
     : <Navigate to="/login" replace />;
+    */
+   // test logic
+  const token = sessionStorage.getItem("readscapeToken");
+
+  console.log("[RequireLogin] Token exists:", Boolean(token));
+
+  if (!token) {
+    console.warn("[RequireLogin] Redirecting to login");
+    return <Navigate to="/login" replace />
+  }
+
+  return <AppShell />
+
 }
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Authentication Pages */}
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
+        <Routes>
+          {/* Authentication Pages */}
+          <Route
+            path="/"
+            element={<Navigate to="/login" replace />}
+          />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+          <Route
+            path="/login"
+            element={<Login />}
+          />
 
-        <Route
-          path="/signup"
-          element={<Signup />}
-        />
+          <Route
+            path="/signup"
+            element={<Signup />}
+          />
 
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
+          <Route
+            path="/forgot-password"
+            element={<ForgotPassword />}
+          />
 
-        {/* Moderator Dashboard */}
-        <Route
-          path="/moderator"
-          element={<ModeratorDashboard />}
-        />
+          {/* Moderator Dashboard */}
+          <Route
+            path="/moderator"
+            element={<ModeratorDashboard />}
+          />
 
 
 {/* Admin pages - Login and Admin role required */}
@@ -195,7 +208,6 @@ function App() {
           element={<Navigate to="/login" replace />}
         />
       </Routes>
-    </BrowserRouter>
   );
 }
 

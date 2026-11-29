@@ -15,6 +15,12 @@ import com.app.Readscape.service.RoleService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.BadCredentialsException;
+import  org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.http.HttpStatus;
+
+import org.springframework.web.server.ResponseStatusException;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -70,17 +76,62 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
        
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPasswordHash()));
-       
-        UserAccount user = userRepo.findByEmail(request.getEmail()).orElseThrow(() -> new RuntimeException("User not found"));
+        System.out.println("[AUTH] Login service reached");
+
+        if (request.getEmail() == null || request.getEmail().isBlank() ||
+            request.getPasswordHash() == null || request.getPasswordHash().isBlank()) {
+            
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required.");
+        }
+
+        String email = request.getEmail().trim();
+
+
+        // debugging
+        UserAccount user = userRepo.findByEmail(email).orElseThrow(() -> {
+            System.out.println("[AUTH] User not found");
+
+            return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
+        });
+
+        System.out.println("[AUTH] User found: " + user.getId());
+        System.out.println("[AUTH] Account status: " + user.getAccountStatus());
+
+        boolean passwordMatches = user.getPasswordHash() != null && passwordEncoder.matches(
+                request.getPasswordHash(), 
+                user.getPasswordHash()
+        );
+
+        System.out.println("[AUTH] Password matches: " + passwordMatches);
+
+        try {
+            System.out.println("[AUTH] Starting authentication manager");
+
+            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
+                email,
+                request.getPasswordHash()
+            ));
+
+            System.out.println("[AUTH] Authentication successful");
+
+        } catch (AuthenticationException exception) {
+
+            System.out.println("[AUTH] Exception type: " + exception.getClass().getSimpleName());
+
+            exception.printStackTrace();
+
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+
+        if (user.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unable to authenticate account.");
+        }
 
         Role role = roleService.getUserRole(user.getId());
 
-        String token = jwtService.generateToken(user.getEmail(), role);
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), role);
 
-        if (!passwordEncoder.matches(request.getPasswordHash(), user.getPasswordHash())) {
-            throw new RuntimeException("Invalid email or password");
-        }
+        System.out.println("[AUTH] JWT generated successfully");
 
         return new AuthResponse(token, user.getId(), user.getUsername(), user.getEmail(), role.name());
     }

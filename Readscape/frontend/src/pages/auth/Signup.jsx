@@ -2,9 +2,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import "./auth.css";
-import { api } from "../../services/api";
 
 function Signup() {
+
+  const navigate = useNavigate();
+
   // Form information
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
@@ -16,15 +18,75 @@ function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const navigate = useNavigate();
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  // Registration state
+  const [error, setError] = useState("");
+  const[busy, setBusy] = useState(false);
+
   const handleSubmit = async (e) => {
-    e.preventDefault(); setError('');
-    if (password !== confirmPassword) { setError('Passwords do not match.'); return; }
+    e.preventDefault();
+    setError("");
+
+    if (busy) return;
+
+    // Validate form information
+    if (!name.trim() || !username.trim() || !email.trim()) {
+      setError("Please complete all required fields.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     setBusy(true);
-    try { await api('/auth/register', { method: 'POST', body: JSON.stringify({ name, username, email, password }) }); navigate('/login'); }
-    catch (err) { setError(err.message); } finally { setBusy(false); }
+
+    const springApiUrl = import.meta.env.VITE_SPRING_API_URL || "http://localhost:8080";
+
+    try {
+      const response = await fetch(
+        `${springApiUrl}/auth/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+
+          body: JSON.stringify({
+            name: name.trim(),
+            username: username.trim(),
+            email: email.trim(),
+            passwordHash: password
+            }
+          )
+        }
+      );
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          data?.message ||
+          data?.error || 
+          `Registration failed (${response.status})`
+        );
+      }
+
+      console.log("Registration successful");
+
+      navigate("/login");
+
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -90,14 +152,12 @@ function Signup() {
                   <path d="M4 21c.8-5 3.5-7 8-7s7.2 2 8 7" />
                 </svg>
 
-                <input
-                  id="username"
+                <input id="username"
                   name="username"
                   type="text"
                   placeholder="Choose a username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  autoComplete="username"
                   required
                 />
               </div>
@@ -126,7 +186,6 @@ function Signup() {
                   placeholder="reader@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
                   required
                 />
               </div>
@@ -156,7 +215,6 @@ function Signup() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   minLength={8}
-                  autoComplete="new-password"
                   required
                 />
 
@@ -210,7 +268,6 @@ function Signup() {
                     setConfirmPassword(e.target.value)
                   }
                   minLength={8}
-                  autoComplete="new-password"
                   required
                 />
 
@@ -236,10 +293,12 @@ function Signup() {
               </div>
             </div>
 
-            {error && <p role="alert">{error}</p>}
+            {error && (
+              <p role="auth-error">{error}</p>
+            )}
             <button className="auth-submit" type="submit" disabled={busy}>
-              Begin your journey
-              <span>→</span>
+              {busy ? "Creating your account..." : "Begin your journey"}
+              {!busy && <span>→</span>}
             </button>
 
           </form>

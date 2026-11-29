@@ -43,7 +43,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler{
 
         Role role = roleService.getUserRole(user.getId());
 
-        String token = jwtService.generateToken(user.getEmail(), role);
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), role);
 
         int maxAge = Math.toIntExact(jwtExpiration / 1000);
 

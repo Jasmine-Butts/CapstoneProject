@@ -8,7 +8,7 @@ const path = require("path");
 const { pool } = require("./pool");
 
 async function migrate() {
-  const sqlPath = path.join(__dirname, "schema.sql");
+  const sqlPath = path.join(__dirname, "../../sql/schema.sql");
   const sql = fs.readFileSync(sqlPath, "utf8");
 
   console.log("[migrate] Applying schema.sql to Neon...");

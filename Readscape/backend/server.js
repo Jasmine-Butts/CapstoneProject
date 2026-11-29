@@ -1,17 +1,42 @@
 require('dotenv').config({ path: require('node:path').join(__dirname, '.env') });
-const { Pool } = require('pg');
+const { pool } = require("./src/db/pool");
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { createApp } = require('./src/app');
 async function start() {
-  if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL in backend/.env.');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 10000 });
-  pool.on('error', () => console.error('Database connection interrupted.'));
-  await pool.query(readFileSync(join(__dirname,'sql/schema.sql'),'utf8'));
-  const server = createApp(pool).listen(process.env.PORT || 3001, () => console.log('Readscape backend ready; database connected.'));
-  process.on('SIGTERM', () => server.close(() => pool.end()));
+  console.log("[startup] Testing database connection...");
+
+  const result = await pool.query("SELECT current_database(), current_user");
+
+  console.log("[startup] Database connected:", result.rows);
+
+  console.log("[startup] Initializing database schema...");
+
+  const schemaPath = join(__dirname, "sql/schema.sql");
+
+  await pool.query(readFileSync(schemaPath, "utf8"));
+
+  console.log("[startup] Database schema initialized.");
+
+  console.log("[startup] Initializing Express application...");
+
+  const app = createApp(pool);
+
+  const port = process.env.PORT || 3001;
+
+  const server = app.listen(port, () => {
+    console.log(`Readscape backend ready on port ${port}.`);
+  });
+
+  process.on("SIGTERM", () => {
+    server.close(() => pool.end());
+  });
+
 }
-start().catch((error) => {
-  console.error("Startup error:", error.code, error.message);
+
+
+start().catch(async (error) => {
+  console.error("[startup] Startup failed:", error);
+  await pool.end();
   process.exitCode = 1;
 });

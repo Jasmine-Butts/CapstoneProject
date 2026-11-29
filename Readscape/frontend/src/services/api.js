@@ -1,18 +1,37 @@
 const base = import.meta.env.VITE_API_URL || '/api';
+
 export async function api(path, options = {}) {
+
   const token = sessionStorage.getItem('readscapeToken');
+
   const response = await fetch(`${base}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } });
+
   const data = response.status === 204 ? null : await response.json();
+
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('/auth/login')) {
+    if (response.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
+      // remove after test
+      console.error("[API] Unauthorized request:", {
+        path,
+        status: response.status,
+        response: data
+      });
+
+      console.warn("[API] Redirecting to login");
+      
       sessionStorage.removeItem('readscapeToken');
+      window.dispatchEvent(new Event("readscape-auth-changed"));
       window.location.assign('/login');
     }
-    throw new Error(data?.error || 'Request failed. Please try again.');
+    throw new Error( data?.message || data?.error || 'Request failed. Please try again.');
   }
   return data;
 }
-export function saveLogin(data) {
-  sessionStorage.setItem("readscapeToken", data.token);
+
+export function saveLogin(data) { 
+  if (!data?.token) {
+    throw new Error("Authentication token missing.");
+  }
+  sessionStorage.setItem('readscapeToken', data.token); 
   window.dispatchEvent(new Event("readscape-auth-changed"));
 }

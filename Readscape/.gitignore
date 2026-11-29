@@ -6,7 +6,6 @@ target/
 
 .env
 .env.local
-backend/.env
 
 ### STS ###
 .apt_generated

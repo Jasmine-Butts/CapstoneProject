@@ -6,17 +6,27 @@ import { BooksProvider } from "./context/BooksContext";
 import { GoalsProvider } from "./context/GoalsContext";
 import { ProfileProvider } from "./context/ProfileContext";
 
+import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "./services/AuthContext.jsx";
+
 import "./index.css";
+import "./BookRec.css";
 import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BooksProvider>
-      <GoalsProvider>
-        <ProfileProvider>
-          <App />
-        </ProfileProvider>
-      </GoalsProvider>
-    </BooksProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <BooksProvider>
+        <GoalsProvider>
+          <ProfileProvider>
+            <App />
+          </ProfileProvider>
+        </GoalsProvider>
+      </BooksProvider>
+      </AuthProvider>
+      
+    </BrowserRouter>
+    
   </StrictMode>
 );

@@ -1,22 +1,93 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useAuth } from "../../services/AuthContext"; 
 
 import "./auth.css";
-import { api, saveLogin } from "../../services/api";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { login } = useAuth();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
   const handleSubmit = async (e) => {
-    e.preventDefault(); setError(''); setBusy(true);
-    const form = new FormData(e.currentTarget);
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    const springApiUrl = import.meta.env.VITE_SPRING_API_URL || "http://localhost:8080";
+
+    console.log("Login submitted");
+
     try {
-      const data = await api('/auth/login', { method: 'POST', body: JSON.stringify({ identifier: form.get('identifier'), password: form.get('password') }) });
-      saveLogin(data); navigate('/dashboard');
-    } catch (err) { setError(err.message); } finally { setBusy(false); }
+      const response = await fetch(`${springApiUrl}/auth/login`, 
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              email: email.trim(),
+              passwordHash: password
+            }),
+          }
+      );
+
+      const data = await response.json().catch(() => null);
+
+      console.log("[LOGIN] Response status:", response.status);
+
+      console.log("[LOGIN] Response data: ", {
+        userId: data?.userId,
+        username: data?.username,
+        email: data?.email,
+        role: data?.role,
+        hasToken: Boolean(data?.token)
+      });
+
+      if (!response.ok) {
+        console.error("Backend login error:", data)
+
+        throw new Error(data?.message || data?.error ||
+          `Login failed (${response.status})`);
+      }
+
+      if (!data.token) {
+        throw new Error("Authentication token missing!");
+      }
+
+      const userData = {
+        userId: data.userId,
+        username: data.username,
+        email: data.email,
+        role: data.role
+      };
+
+      login(userData, data.token);
+        
+      console.log("Login successful: ", data.username, data.role);
+
+      if (data.role === "ADMINISTRATOR") {
+        navigate("/admin", { replace: true });
+      } else if (data.role ==="MODERATOR") {
+        navigate("/moderator", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
+    } catch (err) {
+      console.error("Login failed:", err.message);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+
   };
 
   return (
@@ -52,7 +123,7 @@ function Login() {
 
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="form-group">
-              <label htmlFor="email">Username or email</label>
+              <label htmlFor="email">Email</label>
 
               <div className="input-wrapper">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -67,6 +138,8 @@ function Login() {
                   autoComplete="username"
                   placeholder="reader@example.com"
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
             </div>
@@ -87,6 +160,8 @@ function Login() {
                   type={showPassword ? "text" : "password"}
                   placeholder="At least 8 characters"
                   required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
 
                 <button
@@ -103,11 +178,30 @@ function Login() {
               </div>
             </div>
 
-            {error && <p role="alert">{error}</p>}
-            <button className="auth-submit" type="submit" disabled={busy}>
-              Enter your library
+            <div className="form-options">
+              <label className="remember">
+                <input type="checkbox" />
+                <span>Remember me</span>
+              </label>
+
+              <Link to="/forgot-password" className="accent-link">
+                Forgot password?
+              </Link>
+            </div>
+
+            <button className="auth-submit" type="submit" disabled={loading}>
+              {loading ? "Signing in..." : "Enter your library"}
               <span>→</span>
             </button>
+
+            <div className="auth-error">
+              {error && (
+                <p role="alert">
+                  {error}
+                </p>
+              )}
+            </div>
+
           </form>
 
           <p className="auth-switch">

@@ -12,6 +12,9 @@ import {
 import { useSharedBooks } from "../context/BooksContext";
 import UpdateProgressForm from "../components/UpdateProgressForm";
 
+import BookRecommendations from "../components/BookRecommendations";
+import { useAuth } from "../services/AuthContext";
+
 function Dashboard() {
   const { books, updateReadingProgress } = useSharedBooks();
   const { goals } = useSharedGoals();
@@ -20,26 +23,18 @@ function Dashboard() {
   const navigate = useNavigate();
   const [serverData, setServerData] = useState(null);
   const [serverError, setServerError] = useState("");
-  
 
-const [isAdmin, setIsAdmin] = useState(false);
+  const { user, logout: authLogout } = useAuth();
+  const isAdmin = user?.role === "ADMINSITRATOR";
 
-useEffect(() => {
-  let active = true;
+  useEffect(() => {
+    console.log("[DASHBOARD] Mounted");
 
-  api("/admin/me")
-    .then(() => {
-      if (active) setIsAdmin(true);
-    })
-    .catch(() => {
-      if (active) setIsAdmin(false);
-    });
+    return () => {
+      console.log("[DASHBOARD] Unmounted");
+    };
 
-  return () => {
-    active = false;
-  };
-}, []);
-
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -56,9 +51,11 @@ useEffect(() => {
   async function logout() {
     try {
       await api("/auth/logout", { method: "POST" });
+    } catch (error) {
+      console.warn("Server logout failed:", error.message);
     } finally {
-      sessionStorage.removeItem("readscapeToken");
-      navigate("/login");
+      authLogout();
+      navigate("/login", { replace: true });
     }
   }
 
@@ -472,6 +469,9 @@ const goalCurrent = !mainGoal
             )}
           </div>
         </section>
+
+        {/* AI BOOK RECOMMENDATIONS */}
+        <BookRecommendations />
 
         {/* RECENT LIBRARY */}
         <section className="recent-library-section">

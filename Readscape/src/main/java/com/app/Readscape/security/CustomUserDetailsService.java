@@ -1,6 +1,7 @@
 package com.app.Readscape.security;
 import com.app.Readscape.entity.Role;
 import com.app.Readscape.entity.UserAccount;
+import com.app.Readscape.entity.UserAccount.AccountStatus;
 import com.app.Readscape.repo.UserRepo;
 import com.app.Readscape.service.RoleService;
 
@@ -25,27 +26,28 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
+        System.out.println("[USER DETAILS] Service reached");
 
-        UserAccount user = userRepo.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found :( "));
+        UserAccount user = userRepo.findByEmail(email).orElseThrow(() -> {
+            System.out.println("[USER DETAILS] User not found");
 
+            return new UsernameNotFoundException("User not found :( ");
+        });
+
+        System.out.println("[USER DETAILS] User Id: " + user.getId());
+        System.out.println("[USER DETAILS] Status: " + user.getAccountStatus());
+
+        System.out.println("[USER DETAILS] Retrieving role");
         Role role = roleService.getUserRole(user.getId());
 
-
-        //remove after testing
-        System.out.println("========== AUTH DEBUG ==========");
-        System.out.println("User ID: " + user.getId());
-        System.out.println("Email: " + user.getEmail());
-        System.out.println("Role: " + role);
-        System.out.println("Authority: ROLE_" + role.name());
-        System.out.println("================================");
-
-
+        System.out.println("[USER DETAILS] Role: " + role);
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role.name());
         
         return org.springframework.security.core.userdetails.User.builder()
                .username(user.getEmail())
                .password(user.getPasswordHash())
                .authorities(authority)
+               .disabled(user.getAccountStatus() != AccountStatus.ACTIVE)
                .build();
     } 
 }

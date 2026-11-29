@@ -9,21 +9,31 @@
 // on most hosting platforms (Render, Railway, local dev, etc.) you also need
 // to tell node's TLS layer not to reject Neon's certificate chain, or you'll
 // see "self-signed certificate in certificate chain" errors.
+const path = require("node:path");
+
+require("dotenv").config({
+  path: path.resolve(__dirname, "../../.env"),
+});
 
 const { Pool } = require("pg");
-require("dotenv").config();
 
 if (!process.env.DATABASE_URL) {
   console.warn(
-    "[db] WARNING: DATABASE_URL is not set. Set it in backend/.env to your Neon connection string."
+    "DATABASE_URL is missing. Check backend/.env."
   );
 }
 
+const dbUrl = new URL(process.env.DATABASE_URL);
+
+console.log("[db] Database configuration:", {
+  host: dbUrl.hostname,
+  database: dbUrl.pathname,
+  sslmode: dbUrl.searchParams.get("sslmode"),
+});
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false,
-  },
+  connectionTimeoutMillis:10000,
   max: 10,
   idleTimeoutMillis: 30000,
 });

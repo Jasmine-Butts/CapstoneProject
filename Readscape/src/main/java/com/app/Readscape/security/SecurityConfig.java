@@ -1,10 +1,5 @@
 package com.app.Readscape.security;
 
-import com.app.Readscape.repo.UserRepo;
-import com.app.Readscape.security.AuthFilter;
-import com.app.Readscape.security.InternalServiceAuthFilter;
-import com.app.Readscape.security.OAuth2SuccessHandler;
-import com.app.Readscape.security.CustomUserDetailsService;
 import com.app.Readscape.service.OAuth2AccountService;
 
 import org.springframework.context.annotation.Bean;
@@ -16,7 +11,6 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider; 
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 
@@ -31,6 +25,11 @@ import org.springframework.security.oauth2.client.web.HttpSessionOAuth2Authoriza
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import org.springframework.http.HttpMethod;
+
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
 
@@ -87,7 +86,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:5173"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -109,7 +108,10 @@ public class SecurityConfig {
                 
                 .authorizeHttpRequests(auth -> auth
 
+                    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .requestMatchers("/auth/**").permitAll()
+                    .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                     .requestMatchers("/admin/**").hasAuthority("ROLE_ADMINISTRATOR")
                     .requestMatchers("/users/role").hasAuthority("ROLE_ADMINISTRATOR")
                     .requestMatchers("/moderator/**").hasAnyAuthority("ROLE_MODERATOR", "ROLE_ADMINISTRATOR")
@@ -120,6 +122,15 @@ public class SecurityConfig {
                     .requestMatchers("/internal/**").hasAuthority("ROLE_INTERNAL_SERVICE")
 
                     .anyRequest().authenticated()
+                )
+
+                .exceptionHandling(ex -> ex 
+                    .authenticationEntryPoint((request, response, exception) -> {
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json");
+                        response.getWriter().write("{\"error\":\"Authentication required\"}");
+    
+                    })
                 )
 
                 .oauth2Login(oauth2 -> oauth2
