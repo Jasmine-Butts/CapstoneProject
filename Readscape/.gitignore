@@ -5,6 +5,7 @@ target/
 !**/src/test/**/target/
 
 .env
+.env.*
 .env.local
 backend/.env
 
