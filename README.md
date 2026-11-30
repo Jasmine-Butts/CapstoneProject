@@ -106,7 +106,47 @@ The security architecture is responsible for:
 - Enforcing role-based permissions. 
 - Protecting restricted API endpoints. 
 - Validating authentication tokens. 
-- Securely managing credentials and API keys. 
+- Securely managing credentials and API keys.
+
+## Project Structure
+```text
+Readscape/
+|
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── context/
+│   │   └── App.jsx
+│   ├── package.json
+│   └── ...
+|
+├── backend/
+│   ├── src/
+│   ├── package.json
+│   └── ...
+|
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── com/app/Readscape/
+│       │       ├── controller/
+│       │       ├── service/
+│       │       ├── security/
+│       │       ├── repository/
+│       │       ├── entity/
+│       │       ├── dto/
+│       │       └── config/
+│       └── resources/
+│           └── application.properties
+|
+├── pom.xml
+├── .env.example
+├── .gitignore
+└── README.md
+```
 ## Getting Started
 ### Prequisites
 Before running Readscape locally, ensure the following are installed or configured: 
@@ -119,11 +159,13 @@ Before running Readscape locally, ensure the following are installed or configur
 - Google Gemini API key
   
 ## Database Design
-insert UML
+### Application Tables <br/>
+<img width="836" height="912" alt="readscape_erd" src="https://github.com/user-attachments/assets/40b37cf0-d558-4a3e-a097-22c39a5afad9" /> <br/>
+### Account, Security, and Catalog tables <br/>
+<img width="836" height="912" alt="readscape_erd (1)" src="https://github.com/user-attachments/assets/02297ab6-3852-4bc3-af19-b92f32a8caad" /> <br/>
 
 ## Authentication & Security
 Readscape implements authentication and role-based authorization to protect user accounts and application resources.
-
 ### Authentication
 The system uses Spring Security and JSON Web Tokens (JWT). 
 
@@ -136,9 +178,11 @@ The authentication workflow is designed to:
 - Apply authorization rules based on user roles.
 
 ### User Roles
-| ROLE |  RESPONSIBILITIES  |
-|------|--------------------|
-|                           |
+|       ROLE       |      RESPONSIBILITIES      |
+|------------------|----------------------------|
+|      Readers     | Manage books, track reading<br/>activity, and participate<br/>in communities.<br/>|
+|     Moderators   | Perform authorized<br/>community moderation<br/>actions.|
+|   Administrators | Manage system-level<br/>administrative functions<br/>and role assignments.|
 
 ### Security Measures
 - Password hashing. 
@@ -154,11 +198,43 @@ The authentication workflow is designed to:
 Readscape's testing process focuses on functionality, reliability, security, usability, and communication between application components.
 
 ### Functional Testing
-
+- User registration and login. 
+- Book searching and retrieval. 
+- Adding and removing books from personal libraries. 
+- Updating reading statuses. 
+- Tracking reading progress. 
+- Retrieving reading statistics. 
+- Navigating between application pages. 
 ### Backend and Integration Testing
-
+- Database connectivity. 
+- Data persistence and retrieval. 
+- REST API request and response handling. 
+- Google Books API integration. 
+- Google Gemini API integration. 
+-Frontend and backend communication. 
+- Search history caching and cache invalidation. 
+- Error handling for invalid requests and unavailable external services. 
 ### Security Testing
-
+- Authentication token validation. 
+- Password hashing in database and login. 
+- Unauthorized access prevention. 
+- Role-based access control. 
+- Protected endpoint accessibility. 
+- Handling invalid or expired authentication tokens. 
 ### Usability Testing
-
+- Navigation consistency. 
+- Interface responsiveness. 
+- Form validation and error messages. 
+- Accessibility and readability. 
+- Ease of managing personal reading libraries.
+  
 ## Limitations
+- Readscape has several current limitations and areas for future improvement: 
+- Depends on external APIs and their availability, request quotas, and response times. 
+- Book metadata accuracy depends on information provided by the Google Books API. 
+- AI-generated recommendations may occasionally be inaccurate or inconsistent with user preferences. 
+- Personalized recommendations may be limited for new users with minimal reading history. 
+- Large-scale performance and concurrent user testing require further evaluation. 
+- Automated testing coverage can be expanded. 
+
+Future development will focus on improving scalability, recommendation accuracy, accessibility, mobile compatibility, community engagement, and overall application reliability.
