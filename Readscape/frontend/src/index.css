@@ -4232,3 +4232,298 @@ input {
 .role-card a.role-action:hover .action-arrow {
   transform: translateX(4px);
 }
+
+
+
+/* ========================================
+   READSCAPE AI CHATBOT
+======================================== */
+
+.readscape-chatbot {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  font-family: inherit;
+}
+
+/* Floating launcher */
+.chatbot-launcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 22px;
+  border: none;
+  border-radius: 50px;
+  background: #285744;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(24, 62, 45, 0.25);
+  transition: transform 0.2s ease,
+              background 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.chatbot-launcher:hover {
+  background: #193e2f;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(24, 62, 45, 0.3);
+}
+
+/* Main chat window */
+.chatbot-window {
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  height: 540px;
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #dce6df;
+  background: #f8f7f2;
+  box-shadow: 0 15px 55px rgba(0, 0, 0, 0.18);
+}
+
+/* Header */
+.chatbot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px;
+  background: #285744;
+  color: white;
+}
+
+.chatbot-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chatbot-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e7efe9;
+  color: #285744;
+  font-size: 24px;
+}
+
+.chatbot-heading h2 {
+  margin: 0;
+  color: white;
+  font-size: 17px;
+}
+
+.chatbot-heading p {
+  margin: 4px 0 0;
+  color: #dce9df;
+  font-size: 12px;
+}
+
+.chatbot-close {
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.chatbot-close:hover {
+  color: #d7bd87;
+}
+
+/* Messages */
+.chatbot-messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding: 18px;
+  min-height: 0;
+}
+
+.chat-message {
+  max-width: 88%;
+  padding: 12px 15px;
+  border-radius: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message-ai {
+  align-self: flex-start;
+  background: #e7efe9;
+  color: #193e2f;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-message-user {
+  align-self: flex-end;
+  background: #285744;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+/* Suggested questions */
+.chatbot-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.chatbot-suggestions button {
+  padding: 9px 12px;
+  border: 1px solid #c6d9cc;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #285744;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease,
+              transform 0.2s ease;
+}
+
+.chatbot-suggestions button:hover {
+  background: #e7efe9;
+  transform: translateY(-2px);
+}
+
+/* Message input */
+.chatbot-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  border-top: 1px solid #dce6df;
+  background: white;
+}
+
+.chatbot-form input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #d5e0d8;
+  border-radius: 10px;
+  font-size: 13px;
+  outline: none;
+  background: white;
+  color: #193e2f;
+}
+
+.chatbot-form input:focus {
+  border-color: #285744;
+  box-shadow: 0 0 0 3px rgba(40, 87, 68, 0.1);
+}
+
+.chatbot-form button {
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #285744;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.chatbot-form button:hover:not(:disabled) {
+  background: #193e2f;
+}
+
+.chatbot-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Keyboard focus */
+.chatbot-launcher:focus-visible,
+.chatbot-close:focus-visible,
+.chatbot-suggestions button:focus-visible,
+.chatbot-form button:focus-visible {
+  outline: 3px solid #c5a46d;
+  outline-offset: 3px;
+}
+
+/* Mobile screens */
+@media (max-width: 480px) {
+  .readscape-chatbot {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .chatbot-window {
+    width: calc(100vw - 24px);
+    height: min(540px, calc(100dvh - 24px));
+  }
+
+  .chatbot-launcher {
+    padding: 13px 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatbot-launcher,
+  .chatbot-suggestions button {
+    transition: none;
+  }
+
+  .chatbot-launcher:hover,
+  .chatbot-suggestions button:hover {
+    transform: none;
+  }
+}
+
+
+/* Markdown formatting inside AI messages */
+
+.chat-message-ai p {
+  margin: 0 0 10px;
+}
+
+.chat-message-ai p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-message-ai ul,
+.chat-message-ai ol {
+  padding-left: 22px;
+  margin: 10px 0;
+}
+
+.chat-message-ai li {
+  margin-bottom: 8px;
+}
+
+.chat-message-ai strong {
+  font-weight: 700;
+}
+
+.chat-message-ai h1,
+.chat-message-ai h2,
+.chat-message-ai h3 {
+  color: #193e2f;
+  margin: 12px 0 8px;
+  font-size: 15px;
+}
+
+.chat-message-ai a {
+  color: #285744;
+  text-decoration: underline;
+}
+
+.chat-message-ai > :last-child {
+  margin-bottom: 0;
+}

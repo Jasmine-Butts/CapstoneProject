@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
+import ReadscapeChatbot from "./ReadscapeChatbot";
 
 function AppShell() {
   return (
@@ -9,6 +10,8 @@ function AppShell() {
       <main>
   <Outlet />
 </main>
+
+<ReadscapeChatbot />
     </div>
   );
 }
