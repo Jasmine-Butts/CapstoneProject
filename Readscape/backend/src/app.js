@@ -3,6 +3,8 @@ const cors = require('cors');
 const bcrypt = require('bcrypt');
 const { randomBytes } = require('node:crypto');
 const { normalizeBook, googleBooks } = require('./books');
+const jwt = require('jsonwebtoken');
+const { error } = require('node:console');
 function createApp(pool, books = googleBooks) {
   const app = express();
   const sessions = new Map(); // Local development login; teammate can replace with authentication service.
@@ -21,18 +23,18 @@ function createApp(pool, books = googleBooks) {
     } catch (error) { if (error.code === '23505') throw fail(409, 'Username or email is already registered.'); throw error; }
   });
   
-app.post('/api/auth/login', async (req, res) => {
-  const { identifier, password } = req.body || {};
+  app.post('/api/auth/login', async (req, res) => {
+    const { identifier, password } = req.body || {};
 
-  if (
-    typeof identifier !== 'string' ||
-    typeof password !== 'string'
-  ) {
-    throw fail(
-      400,
-      'Enter your username or email and password.'
-    );
-  }
+    if (
+      typeof identifier !== 'string' ||
+      typeof password !== 'string'
+    ) {
+      throw fail(
+        400,
+        'Enter your username or email and password.'
+      );
+    }
 
   // Find the user in Neon PostgreSQL.
   const { rows } = await pool.query(
@@ -80,11 +82,47 @@ app.post('/api/auth/login', async (req, res) => {
     token,
     user: publicUser(user)
   });
-});
+  });
 
   
-app.use('/api', async (req, _res, next) => {
-  const token = req.get('Authorization')?.replace(/^Bearer /, '');
+  app.use('/api', async (req, _res, next) => {
+    const token = req.get('Authorization')?.replace(/^Bearer /, '');
+
+    console.log("[JWT] Incoming request:", {
+      path: req.originalUrl,
+      tokenExists: Boolean(token),
+      secretExists: Boolean(process.env.JWT_SECRET)
+    });
+
+    try {
+      const payload = jwt.verify(
+        token,
+        process.env.JWT_SECRET,
+        { algorithms: ['HS256']}
+      );
+
+      console.log('[JWT] Verification successful:');
+
+      console.log("[JWT] Claims:", {
+            subject: payload.sub,
+            userId: payload.userId,
+            role: payload.role,
+            expiration: payload.exp
+        });
+
+        console.log("[JWT] Legacy session exists:",
+            sessions.has(token)
+        );
+
+
+      console.log('[JWT] User ID:', payload.sub);
+      
+    } catch (error) {
+      console.log('[JWT] Verification failed:', error.message);
+    }
+
+  
+
   const session = sessions.get(token);
 
   if (!session || session.expires < Date.now()) {
@@ -122,7 +160,7 @@ app.use('/api', async (req, _res, next) => {
   } catch (error) {
     next(error);
   }
-});
+  });
 
 
 

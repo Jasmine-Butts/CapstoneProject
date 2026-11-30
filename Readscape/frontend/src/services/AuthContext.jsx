@@ -7,12 +7,18 @@ import {
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children}) {
+export function AuthProvider({ children }) {
+
+
+    const [token, setToken] = useState(() => 
+      sessionStorage.getItem("readscapeToken")  
+    );
+
     const [user, setUser] = useState(() => {
         const saved = sessionStorage.getItem("user");
-        const token = sessionStorage.getItem("readscapeToken");
+        const savedToken = sessionStorage.getItem("readscapeToken");
 
-        if (!saved || !token) {
+        if (!saved || !savedToken) {
             return null;
         }
 
@@ -23,17 +29,28 @@ export function AuthProvider({ children}) {
         }
     });
 
-    const login = (userData, token) => {
+    const login = (userData, newToken) => {
         console.log("[AUTH CONTEXT] Login function reached");
 
-        sessionStorage.setItem("readscapeToken", token);
+        if (!userData || typeof newToken !== "string"
+            || !newToken.trim()
+        ) {
+            console.error("[AUTH CONTEXT] Missing user or token");
+
+            return false;
+        }
+
+        sessionStorage.setItem("readscapeToken", newToken);
         sessionStorage.setItem("user", JSON.stringify(userData));
 
+        setToken(newToken);
         setUser(userData);
 
         console.log("[AUTH CONTEXT] Login state updated");
 
         window.dispatchEvent(new Event("readscape-auth-changed"));
+
+        return true;
     };
 
     const logout = () => {
@@ -42,6 +59,7 @@ export function AuthProvider({ children}) {
         sessionStorage.removeItem("readscapeToken");
         sessionStorage.removeItem("user");
 
+        setToken(null);
         setUser(null);
 
         window.dispatchEvent(new Event("readscape-auth-changed"));
@@ -56,7 +74,7 @@ export function AuthProvider({ children}) {
 
 
     return (
-        <AuthContext.Provider value={{ user, login, logout}}>
+        <AuthContext.Provider value={{ user, token, login, logout, isAuthenticated: !!user && !!token}}>
             {children}
         </AuthContext.Provider>
     );

@@ -3,16 +3,16 @@ import { useAuth } from "../services/AuthContext";
 
 export default function ProtectedRoute() {
 
-    const { user } = useAuth();
+    const { user, token, isAuthenticated } = useAuth();
 
     console.log("[PROTECTED ROUTE]", {
         userExists: !!user,
         tokenExists: !!token
     });
 
-    if (!user) {
+    if (!isAuthenticated) {
         console.trace("[PROTECTED ROUTE] Redirecting to login");
-        
+
         return <Navigate to="/login" replace />;
     }
 

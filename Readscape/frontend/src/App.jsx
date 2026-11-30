@@ -8,6 +8,8 @@ import AppShell from "./components/AppShell";
 
 import AdminGuard from "./components/AdminGuard";
 
+import { useAuth } from "./services/AuthContext";
+
 // Main application pages
 import Search from "./pages/Search";
 import Dashboard from "./pages/Dashboard";
@@ -47,12 +49,16 @@ function RequireLogin() {
     : <Navigate to="/login" replace />;
     */
    // test logic
-  const token = sessionStorage.getItem("readscapeToken");
+  const { user, token, isAuthenticated} = useAuth();
 
-  console.log("[RequireLogin] Token exists:", Boolean(token));
+  console.log("[RequireLogin]", {
+    userExists: !!user,
+    tokenExists: !!token,
+    isAuthenticated
+  });
 
-  if (!token) {
-    console.warn("[RequireLogin] Redirecting to login");
+  if (!isAuthenticated) {
+    console.trace("[RequireLogin] Redirecting to login");
     return <Navigate to="/login" replace />
   }
 
